@@ -25,32 +25,33 @@ jobs:
           yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
       - name: Restore debug keystore
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
         run: |
-          if [ ! -f debug.keystore ]; then
-            if [ -f debug.keystore.base64 ]; then
-              base64 -d debug.keystore.base64 > debug.keystore
-            else
-              keytool -genkeypair -v \
-                -keystore debug.keystore \
-                -storepass android \
-                -alias androiddebugkey \
-                -keypass android \
-                -keyalg RSA \
-                -keysize 2048 \
-                -validity 10000 \
-                -dname "CN=Android Debug,O=Android,C=US"
-            fi
+          if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
+            printf '%s' "$DEBUG_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > debug.keystore
+            echo "Restored debug.keystore from secret."
+          else
+            keytool -genkeypair -v \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+            base64 -w 0 debug.keystore > debug.keystore.base64.txt
           fi
+          SHA1=$(keytool -list -v -keystore debug.keystore -alias androiddebugkey -storepass android -keypass android | grep -E "SHA1:|SHA-1:" | head -n1 | sed -E 's/.*SHA-?1:[[:space:]]*//')
+          echo "### SHA-1 (أضفه في Firebase)" >> "$GITHUB_STEP_SUMMARY"
+          echo "\`$SHA1\`" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Restore google-services.json
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
           if [ ! -f app/google-services.json ]; then
-            if [ -z "$GOOGLE_SERVICES_JSON" ]; then
-              echo "::error::Missing secret GOOGLE_SERVICES_JSON in GitHub repo settings!"
-              exit 1
-            fi
             printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
           fi
 
@@ -70,3 +71,11 @@ jobs:
           name: TipsByAmine-APK
           path: TipsByAmine.apk
           retention-days: 30
+
+      - name: Save key once
+        if: hashFiles('debug.keystore.base64.txt') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: SAVE-KEY-ONCE
+          path: debug.keystore.base64.txt
+          retention-days: 7
