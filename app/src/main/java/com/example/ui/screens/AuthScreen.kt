@@ -99,7 +99,6 @@ fun AuthScreen(
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
-
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
@@ -170,7 +169,6 @@ fun AuthScreen(
         ) {
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Brand Crest & Title
             Surface(
                 shape = RoundedCornerShape(24.dp),
                 color = PitchSurface,
@@ -207,7 +205,6 @@ fun AuthScreen(
                 )
             }
 
-            // Email / Password Card
             Surface(
                 shape = RoundedCornerShape(22.dp),
                 color = PitchSurface.copy(alpha = 0.96f),
@@ -218,7 +215,6 @@ fun AuthScreen(
                     modifier = Modifier.padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    // Mode Toggle (Sign In / Create Account)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -227,24 +223,46 @@ fun AuthScreen(
                             .padding(4.dp),
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        AuthModeTab(
-                            text = "تسجيل الدخول",
-                            selected = !isSignUpMode,
+                        Surface(
                             onClick = {
                                 isSignUpMode = false
                                 errorMessage = null
                             },
-                            modifier = Modifier.weight(1f)
-                        )
-                        AuthModeTab(
-                            text = "إنشاء حساب",
-                            selected = isSignUpMode,
+                            shape = RoundedCornerShape(11.dp),
+                            color = if (!isSignUpMode) EmeraldPrimary else PitchSurfaceHigh,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = "تسجيل الدخول",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (!isSignUpMode) OnEmerald else TextSecondary
+                                )
+                            }
+                        }
+                        Surface(
                             onClick = {
                                 isSignUpMode = true
                                 errorMessage = null
                             },
-                            modifier = Modifier.weight(1f)
-                        )
+                            shape = RoundedCornerShape(11.dp),
+                            color = if (isSignUpMode) EmeraldPrimary else PitchSurfaceHigh,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = "إنشاء حساب",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (isSignUpMode) OnEmerald else TextSecondary
+                                )
+                            }
+                        }
                     }
 
                     if (isSignUpMode) {
@@ -276,7 +294,7 @@ fun AuthScreen(
                         OutlinedTextField(
                             value = username,
                             onValueChange = { username = it },
-                            label = { Text("اسم المستخدم (Username)") },
+                            label = { Text("اسم المستخدم") },
                             singleLine = true,
                             leadingIcon = { Icon(Icons.Rounded.AlternateEmail, contentDescription = null) },
                             colors = fieldColors,
@@ -414,7 +432,6 @@ fun AuthScreen(
                 }
             }
 
-            // Divider
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -429,7 +446,6 @@ fun AuthScreen(
                 HorizontalDivider(modifier = Modifier.weight(1f), color = PitchBorder)
             }
 
-            // Google Sign-In (Admin & Google Users)
             OutlinedButton(
                 onClick = {
                     errorMessage = null
@@ -445,27 +461,62 @@ fun AuthScreen(
                             isLoading = false
                             errorMessage = msg
                         },
-                        scope = s
-                        @Composable
-private fun AuthModeTab(
-    text: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(11.dp),
-        color = if (selected) EmeraldPrimary else PitchSurfaceHigh,
-        modifier = modifier.height(48.dp)
-    ) {
-        Box(contentAlignment = Alignment.Center) {
+                        scope = scope,
+                        onAuthCancelled = { msg ->
+                            isLoading = false
+                            errorMessage = msg
+                        }
+                    )
+                },
+                enabled = !isLoading,
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.2.dp, GoldAccent.copy(alpha = 0.7f)),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = PitchSurface,
+                    contentColor = GoldShimmer
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp)
+                    .testTag("google_sign_in_button")
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.AccountCircle,
+                    contentDescription = null,
+                    modifier = Modifier.size(22.dp)
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    text = stringResource(R.string.sign_in_google),
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
+
             Text(
-                text = text,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-                color = if (selected) OnEmerald else TextSecondary
+                text = "حساب الأدمن يدخل بزر Google — وباقي المستخدمين يمكنهم التسجيل بالإيميل أو Google.",
+                style = MaterialTheme.typography.labelSmall,
+                color = TextMuted,
+                textAlign = TextAlign.Center
             )
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.padding(bottom = 8.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.VerifiedUser,
+                    contentDescription = null,
+                    tint = TextMuted,
+                    modifier = Modifier.size(16.dp)
+                )
+                Text(
+                    text = stringResource(R.string.disclaimer_18),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextMuted,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
     }
 }
