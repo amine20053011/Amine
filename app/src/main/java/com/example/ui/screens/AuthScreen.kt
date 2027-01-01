@@ -462,9 +462,9 @@ fun AuthScreen(
                             errorMessage = msg
                         },
                         scope = scope,
-                        onAuthCancelled = { msg ->
+                        onAuthCancelled = {
                             isLoading = false
-                            errorMessage = msg
+                            errorMessage = "تم إلغاء الدخول بحساب Google أو أن بصمة SHA-1 غير مسجلة في Firebase."
                         }
                     )
                 },
