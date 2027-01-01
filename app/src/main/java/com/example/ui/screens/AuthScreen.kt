@@ -17,18 +17,27 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountCircle
-import androidx.compose.material.icons.rounded.Analytics
-import androidx.compose.material.icons.rounded.SportsSoccer
+import androidx.compose.material.icons.rounded.AlternateEmail
+import androidx.compose.material.icons.rounded.Email
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.VerifiedUser
-import androidx.compose.material.icons.rounded.WorkspacePremium
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,12 +51,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -55,6 +65,8 @@ import androidx.credentials.CredentialManager
 import com.example.R
 import com.example.auth.attemptAutoSignIn
 import com.example.auth.onGoogleSignInClicked
+import com.example.auth.signInWithEmail
+import com.example.auth.signUpWithEmail
 import com.example.ui.components.LocalArtworkImage
 import com.example.ui.theme.EmeraldBright
 import com.example.ui.theme.EmeraldPrimary
@@ -79,6 +91,15 @@ fun AuthScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val credentialManager = remember(context) { CredentialManager.create(context) }
+
+    var isSignUpMode by remember { mutableStateOf(false) }
+    var firstName by remember { mutableStateOf("") }
+    var lastName by remember { mutableStateOf("") }
+    var username by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var passwordVisible by remember { mutableStateOf(false) }
+
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
@@ -92,18 +113,33 @@ fun AuthScreen(
         )
     }
 
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedBorderColor = EmeraldBright,
+        unfocusedBorderColor = PitchBorder,
+        focusedTextColor = TextPrimary,
+        unfocusedTextColor = TextPrimary,
+        focusedLabelColor = EmeraldBright,
+        unfocusedLabelColor = TextSecondary,
+        cursorColor = EmeraldBright,
+        focusedContainerColor = PitchSurfaceHigh,
+        unfocusedContainerColor = PitchSurfaceHigh,
+        focusedLeadingIconColor = EmeraldBright,
+        unfocusedLeadingIconColor = TextSecondary,
+        focusedTrailingIconColor = TextPrimary,
+        unfocusedTrailingIconColor = TextSecondary
+    )
+
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(StadiumNightBg)
     ) {
-        // Full-bleed dark stadium hero backdrop with obsidian gradient scrim
         LocalArtworkImage(
             resId = R.drawable.img_stadium_hero_1798825580427,
             contentDescription = stringResource(R.string.cd_hero_stadium),
             modifier = Modifier
                 .fillMaxWidth()
-                .height(380.dp)
+                .height(340.dp)
                 .align(Alignment.TopCenter)
         )
         Box(
@@ -113,8 +149,8 @@ fun AuthScreen(
                     Brush.verticalGradient(
                         colorStops = arrayOf(
                             0.0f to StadiumNightBg.copy(alpha = 0.35f),
-                            0.32f to StadiumNightBg.copy(alpha = 0.85f),
-                            0.55f to StadiumNightBg,
+                            0.28f to StadiumNightBg.copy(alpha = 0.88f),
+                            0.50f to StadiumNightBg,
                             1.0f to StadiumNightBg
                         )
                     )
@@ -126,228 +162,287 @@ fun AuthScreen(
                 .fillMaxSize()
                 .safeDrawingPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 20.dp)
+                .padding(horizontal = 20.dp, vertical = 18.dp)
                 .widthIn(max = 520.dp)
                 .align(Alignment.Center),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             // Brand Crest & Title
+            Surface(
+                shape = RoundedCornerShape(24.dp),
+                color = PitchSurface,
+                border = BorderStroke(1.5.dp, GoldAccent.copy(alpha = 0.65f)),
+                shadowElevation = 10.dp,
+                modifier = Modifier.size(88.dp)
+            ) {
+                LocalArtworkImage(
+                    resId = R.drawable.tips_icon_fg_1798825579699,
+                    contentDescription = stringResource(R.string.cd_brand_logo),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(RoundedCornerShape(24.dp))
+                )
+            }
+
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Surface(
-                    shape = RoundedCornerShape(26.dp),
-                    color = PitchSurface,
-                    border = BorderStroke(1.5.dp, GoldAccent.copy(alpha = 0.65f)),
-                    shadowElevation = 12.dp,
-                    modifier = Modifier.size(104.dp)
-                ) {
-                    LocalArtworkImage(
-                        resId = R.drawable.tips_icon_fg_1798825579699,
-                        contentDescription = stringResource(R.string.cd_brand_logo),
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .clip(RoundedCornerShape(26.dp))
-                    )
-                }
-
                 Text(
                     text = "Tips By Amine",
                     fontFamily = OutfitFontFamily,
                     fontWeight = FontWeight.ExtraBold,
-                    fontSize = 34.sp,
+                    fontSize = 30.sp,
                     color = GoldShimmer,
                     textAlign = TextAlign.Center
                 )
                 Text(
                     text = stringResource(R.string.tagline_subtitle),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = TextPrimary,
-                    textAlign = TextAlign.Center
-                )
-                Text(
-                    text = "كل توقعات أمين اليومية لكرة القدم، سجل النتائج الشفاف، وقسم VIP في تطبيق واحد منظم بدلاً من ضياع المنشورات.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextSecondary,
                     textAlign = TextAlign.Center
                 )
             }
 
-            Spacer(modifier = Modifier.height(28.dp))
-
-            // Feature Highlights Card
+            // Email / Password Card
             Surface(
                 shape = RoundedCornerShape(22.dp),
-                color = PitchSurface.copy(alpha = 0.94f),
+                color = PitchSurface.copy(alpha = 0.96f),
                 border = BorderStroke(1.dp, PitchBorder),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
                     modifier = Modifier.padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    AuthFeatureRow(
-                        icon = Icons.Rounded.SportsSoccer,
-                        iconTint = EmeraldBright,
-                        title = "توقعات كرة القدم اليومية",
-                        subtitle = "اختيارات مدروسة مع المعامل ودرجة الثقة والتحليل"
-                    )
-                    AuthFeatureRow(
-                        icon = Icons.Rounded.WorkspacePremium,
-                        iconTint = GoldShimmer,
-                        title = "قسم VIP والكوبونات الخاصة",
-                        subtitle = "محتوى حصري يظهر فور تفعيل عضويتك من أمين"
-                    )
-                    AuthFeatureRow(
-                        icon = Icons.Rounded.Analytics,
-                        iconTint = EmeraldBright,
-                        title = "سجل نتائج ونسبة نجاح حقيقية",
-                        subtitle = "أرشيف كامل للربح والخسارة يُحدّث لحظة بلحظة"
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(28.dp))
-
-            // Auth Action Section
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                if (errorMessage != null) {
-                    Surface(
-                        color = StatusLostBg,
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, StatusLost.copy(alpha = 0.4f)),
-                        modifier = Modifier.fillMaxWidth()
+                    // Mode Toggle (Sign In / Create Account)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(PitchSurfaceHigh)
+                            .padding(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Text(
-                            text = errorMessage ?: "",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextPrimary,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(12.dp)
+                        AuthModeTab(
+                            text = "تسجيل الدخول",
+                            selected = !isSignUpMode,
+                            onClick = {
+                                isSignUpMode = false
+                                errorMessage = null
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                        AuthModeTab(
+                            text = "إنشاء حساب",
+                            selected = isSignUpMode,
+                            onClick = {
+                                isSignUpMode = true
+                                errorMessage = null
+                            },
+                            modifier = Modifier.weight(1f)
                         )
                     }
-                }
 
-                Button(
-                    onClick = {
-                        errorMessage = null
-                        isLoading = true
-                        onGoogleSignInClicked(
-                            context = context,
-                            credentialManager = credentialManager,
-                            onAuthSuccess = {
-                                isLoading = false
-                                onAuthSuccess()
-                            },
-                            onAuthError = { msg ->
-                                isLoading = false
-                                errorMessage = msg
-                            },
-                            scope = scope,
-                            onAuthCancelled = {
-                                isLoading = false
+                    if (isSignUpMode) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            OutlinedTextField(
+                                value = firstName,
+                                onValueChange = { firstName = it },
+                                label = { Text("الاسم") },
+                                singleLine = true,
+                                leadingIcon = { Icon(Icons.Rounded.Person, contentDescription = null) },
+                                colors = fieldColors,
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier.weight(1f)
+                            )
+                            OutlinedTextField(
+                                value = lastName,
+                                onValueChange = { lastName = it },
+                                label = { Text("اللقب") },
+                                singleLine = true,
+                                colors = fieldColors,
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+
+                        OutlinedTextField(
+                            value = username,
+                            onValueChange = { username = it },
+                            label = { Text("اسم المستخدم (Username)") },
+                            singleLine = true,
+                            leadingIcon = { Icon(Icons.Rounded.AlternateEmail, contentDescription = null) },
+                            colors = fieldColors,
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+
+                    OutlinedTextField(
+                        value = email,
+                        onValueChange = { email = it },
+                        label = { Text("البريد الإلكتروني") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                        leadingIcon = { Icon(Icons.Rounded.Email, contentDescription = null) },
+                        colors = fieldColors,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    OutlinedTextField(
+                        value = password,
+                        onValueChange = { password = it },
+                        label = { Text("كلمة المرور") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                        leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null) },
+                        trailingIcon = {
+                            IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                                Icon(
+                                    imageVector = if (passwordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                    contentDescription = if (passwordVisible) "إخفاء كلمة المرور" else "إظهار كلمة المرور"
+                                )
                             }
-                        )
-                    },
-                    enabled = !isLoading,
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = EmeraldPrimary,
-                        contentColor = OnEmerald,
-                        disabledContainerColor = EmeraldPrimary.copy(alpha = 0.6f)
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(54.dp)
-                        .testTag("google_sign_in_button")
-                ) {
-                    if (isLoading) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(22.dp),
-                            color = OnEmerald,
-                            strokeWidth = 2.5.dp
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Rounded.AccountCircle,
-                            contentDescription = null,
-                            modifier = Modifier.size(22.dp)
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(
-                            text = stringResource(R.string.sign_in_google),
-                            style = MaterialTheme.typography.labelLarge
-                        )
+                        },
+                        colors = fieldColors,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    if (errorMessage != null) {
+                        Surface(
+                            color = StatusLostBg,
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, StatusLost.copy(alpha = 0.4f)),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("auth_error_banner")
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(10.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                Text(
+                                    text = errorMessage ?: "",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = TextPrimary,
+                                    textAlign = TextAlign.Center
+                                )
+                                Text(
+                                    text = "معرّف التطبيق: ${context.packageName}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = TextSecondary,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+                        }
+                    }
+
+                    Button(
+                        onClick = {
+                            errorMessage = null
+                            isLoading = true
+                            if (isSignUpMode) {
+                                signUpWithEmail(
+                                    context = context,
+                                    firstName = firstName,
+                                    lastName = lastName,
+                                    username = username,
+                                    email = email,
+                                    password = password,
+                                    scope = scope,
+                                    onSuccess = {
+                                        isLoading = false
+                                        onAuthSuccess()
+                                    },
+                                    onError = { msg ->
+                                        isLoading = false
+                                        errorMessage = msg
+                                    }
+                                )
+                            } else {
+                                signInWithEmail(
+                                    email = email,
+                                    password = password,
+                                    scope = scope,
+                                    onSuccess = {
+                                        isLoading = false
+                                        onAuthSuccess()
+                                    },
+                                    onError = { msg ->
+                                        isLoading = false
+                                        errorMessage = msg
+                                    }
+                                )
+                            }
+                        },
+                        enabled = !isLoading,
+                        shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = EmeraldPrimary,
+                            contentColor = OnEmerald,
+                            disabledContainerColor = EmeraldPrimary.copy(alpha = 0.6f)
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp)
+                            .testTag("email_auth_submit_button")
+                    ) {
+                        if (isLoading) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(22.dp),
+                                color = OnEmerald,
+                                strokeWidth = 2.5.dp
+                            )
+                        } else {
+                            Text(
+                                text = if (isSignUpMode) "إنشاء الحساب الآن" else "دخول بالإيميل",
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                        }
                     }
                 }
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.padding(top = 6.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.VerifiedUser,
-                        contentDescription = null,
-                        tint = TextMuted,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Text(
-                        text = stringResource(R.string.disclaimer_18),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextMuted,
-                        textAlign = TextAlign.Center
-                    )
-                }
             }
-        }
-    }
-}
 
-@Composable
-private fun AuthFeatureRow(
-    icon: ImageVector,
-    iconTint: Color,
-    title: String,
-    subtitle: String
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Surface(
-            color = PitchSurfaceHigh,
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.size(44.dp)
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = iconTint,
-                    modifier = Modifier.size(22.dp)
+            // Divider
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                HorizontalDivider(modifier = Modifier.weight(1f), color = PitchBorder)
+                Text(
+                    text = "أو",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextMuted
                 )
+                HorizontalDivider(modifier = Modifier.weight(1f), color = PitchBorder)
             }
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                color = TextPrimary
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = TextSecondary
-            )
-        }
-    }
-}
+
+            // Google Sign-In (Admin & Google Users)
+            OutlinedButton(
+                onClick = {
+                    errorMessage = null
+                    isLoading = true
+                    onGoogleSignInClicked(
+                        context = context,
+                        credentialManager = credentialManager,
+                        onAuthSuccess = {
+                            isLoading = false
+                            onAuthSuccess()
+                        },
+                        onAuthError = { msg ->
+                            isLoading = false
+                            errorMessage = msg
+                        },
+                        scope = s
