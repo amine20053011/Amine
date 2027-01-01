@@ -446,3 +446,26 @@ fun AuthScreen(
                             errorMessage = msg
                         },
                         scope = s
+                        @Composable
+private fun AuthModeTab(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(11.dp),
+        color = if (selected) EmeraldPrimary else PitchSurfaceHigh,
+        modifier = modifier.height(48.dp)
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = if (selected) OnEmerald else TextSecondary
+            )
+        }
+    }
+}
