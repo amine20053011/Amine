@@ -1,0 +1,6 @@
+{
+  "name": "Tips By Amine",
+  "description": "منصة احترافية لتوقعات كرة القدم اليومية مع قسم VIP وسجل إحصائيات ولوحة تحكم خاصة بالمشرف.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

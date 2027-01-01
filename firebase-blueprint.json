@@ -1,0 +1,127 @@
+{
+  "entities": {
+    "Prediction": {
+      "title": "Prediction",
+      "description": "A daily public football prediction or combo slip published by Amine.",
+      "type": "object",
+      "properties": {
+        "league": { "type": "string", "description": "Football league or tournament name (1-80 chars)." },
+        "homeTeam": { "type": "string", "description": "Home team name (1-80 chars)." },
+        "awayTeam": { "type": "string", "description": "Away team name (1-80 chars)." },
+        "matchTime": { "type": "string", "description": "Human-readable match date/time (1-60 chars)." },
+        "matchDate": { "type": "string", "description": "ISO date yyyy-MM-dd for day grouping (10 chars)." },
+        "pick": { "type": "string", "description": "Prediction label, e.g., home win or over 2.5 goals (1-120 chars)." },
+        "odds": { "type": "number", "description": "Decimal odds between 1.01 and 100.0." },
+        "confidence": { "type": "integer", "description": "Confidence rating from 1 to 5 stars." },
+        "category": { "type": "string", "enum": ["FREE", "COMBO"], "description": "Public prediction category." },
+        "status": { "type": "string", "enum": ["PENDING", "WON", "LOST", "VOID"], "description": "Match tip settlement status." },
+        "visibility": { "type": "string", "enum": ["PUBLIC"], "description": "Fixed visibility marker for public predictions." },
+        "analysis": { "type": "string", "description": "Optional tactical analysis note (up to 600 chars)." },
+        "authorId": { "type": "string", "description": "UID of the admin author who created the tip." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "league",
+        "homeTeam",
+        "awayTeam",
+        "matchTime",
+        "matchDate",
+        "pick",
+        "odds",
+        "confidence",
+        "category",
+        "status",
+        "visibility",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VipPrediction": {
+      "title": "VipPrediction",
+      "description": "An exclusive VIP football prediction readable only by the admin and users with vipEnabled == true.",
+      "type": "object",
+      "properties": {
+        "league": { "type": "string", "description": "Football league or tournament name (1-80 chars)." },
+        "homeTeam": { "type": "string", "description": "Home team name (1-80 chars)." },
+        "awayTeam": { "type": "string", "description": "Away team name (1-80 chars)." },
+        "matchTime": { "type": "string", "description": "Human-readable match date/time (1-60 chars)." },
+        "matchDate": { "type": "string", "description": "ISO date yyyy-MM-dd for day grouping (10 chars)." },
+        "pick": { "type": "string", "description": "Prediction label (1-120 chars)." },
+        "odds": { "type": "number", "description": "Decimal odds between 1.01 and 100.0." },
+        "confidence": { "type": "integer", "description": "Confidence rating from 1 to 5 stars." },
+        "category": { "type": "string", "enum": ["VIP", "VIP_COMBO"], "description": "VIP prediction category." },
+        "status": { "type": "string", "enum": ["PENDING", "WON", "LOST", "VOID"], "description": "Match tip settlement status." },
+        "visibility": { "type": "string", "enum": ["VIP"], "description": "Fixed visibility marker for VIP predictions." },
+        "analysis": { "type": "string", "description": "Optional tactical analysis note (up to 600 chars)." },
+        "authorId": { "type": "string", "description": "UID of the admin author who created the tip." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "league",
+        "homeTeam",
+        "awayTeam",
+        "matchTime",
+        "matchDate",
+        "pick",
+        "odds",
+        "confidence",
+        "category",
+        "status",
+        "visibility",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and admin-managed VIP membership status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user." },
+        "displayName": { "type": "string", "description": "Display name (1-100 chars)." },
+        "email": { "type": "string", "description": "Optional email address (up to 150 chars)." },
+        "vipEnabled": { "type": "boolean", "description": "Admin-managed VIP access flag (always false on self-create)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "vipEnabled", "createdAt", "updatedAt"]
+    },
+    "AppSettings": {
+      "title": "AppSettings",
+      "description": "Admin-managed contact links and daily welcome banner.",
+      "type": "object",
+      "properties": {
+        "visibility": { "type": "string", "enum": ["PUBLIC"], "description": "Fixed visibility marker." },
+        "contactUrl": { "type": "string", "description": "Optional contact link (Facebook/Telegram/WhatsApp, up to 300 chars)." },
+        "contactLabel": { "type": "string", "description": "Optional button label (up to 80 chars)." },
+        "vipMessage": { "type": "string", "description": "Optional VIP subscription info text (up to 300 chars)." },
+        "dailyBannerText": { "type": "string", "description": "Optional headline shown on home banner (up to 200 chars)." },
+        "updatedBy": { "type": "string", "description": "Admin UID who updated the settings." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["visibility", "updatedBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/predictions/{predictionId}": {
+      "schema": { "$ref": "#/entities/Prediction" },
+      "description": "Public football predictions and history archive readable by signed-in users, writable only by admin."
+    },
+    "/vip_predictions/{predictionId}": {
+      "schema": { "$ref": "#/entities/VipPrediction" },
+      "description": "Exclusive VIP football predictions readable only by admin and VIP-enabled users, writable only by admin."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles; users read/update only their own non-privileged fields while admin lists all and toggles vipEnabled."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AppSettings" },
+      "description": "Public app configuration (app_config) readable by signed-in users, writable only by admin."
+    }
+  }
+}
